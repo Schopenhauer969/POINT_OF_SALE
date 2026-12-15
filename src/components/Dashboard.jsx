@@ -220,7 +220,7 @@ export default function Dashboard() {
       </div>
 
       {/* TOP STAT CARDS */}
-      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 pb-2">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-1 lg:grid-cols-3 xl:grid-cols-5 gap-4 pb-2">
         {/* TOTAL REVENUE */}
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-yellow-100">
           <div className="flex items-center justify-between">
