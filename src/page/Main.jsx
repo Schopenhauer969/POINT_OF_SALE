@@ -7,10 +7,14 @@ function Main() {
   const isGuest = role === "customer";
 
   return (
-    <div className="flex w-screen h-screen overflow-hidden">
+    /* RESPONSIVE: on phones/tablets the Sidebar renders as a top bar
+       (stacked above the page); from lg upward it is the fixed left
+       column. h-dvh keeps the layout inside the visible screen even
+       when the mobile browser's address bar is showing. */
+    <div className="flex flex-col lg:flex-row w-full h-dvh overflow-hidden">
       {!isGuest && <Sidebar />}
 
-      <div className="flex-1 min-w-0 w-full h-screen overflow-hidden">
+      <div className="flex-1 min-w-0 min-h-0 w-full overflow-hidden">
         {/* Pass isGuest down via outlet context */}
         <Outlet context={{ isGuest }} />
       </div>

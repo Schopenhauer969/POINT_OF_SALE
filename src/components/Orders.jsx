@@ -162,7 +162,19 @@ const getOrderDiscount = (order) => {
 // text needs, which left a big empty gap before the Items column. Narrowed
 // it to 100px so Time and Items sit closer together.
 const GRID_COLUMNS =
-  "grid-cols-[55px_85px_55px_100px_1fr_100px_90px_135px_250px]";
+  "lg:grid-cols-[55px_85px_55px_100px_1fr_100px_90px_135px_250px]";
+
+// RESPONSIVE: below lg each order row turns into a compact card:
+//
+//   [img] [Order] [ID ]            [Total   ]
+//   [img] [Time ...... ]           [Discount]
+//   [Items ....................................]
+//   [Status ...................................]
+//   [Actions ..................................]
+//
+// Only the layout changes - the same row markup (and handlers) is used.
+const MOBILE_ROW_GRID =
+  "max-lg:grid-cols-[48px_auto_1fr_auto] max-lg:gap-x-3 max-lg:gap-y-2";
 
 // FIX: a fixed row height so every row is the same size regardless of
 // content (long item names, missing images, wrapping text, etc.)
@@ -610,11 +622,12 @@ export default function Orders() {
     <div
       className="
         w-full
-        h-screen
-        min-h-screen
+        h-full
         bg-[#fff38a]
-        p-6
+        p-4
+        sm:p-6
         overflow-y-auto
+        overflow-x-hidden
         box-border
       "
     >
@@ -684,7 +697,7 @@ export default function Orders() {
           ))}{" "}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button className="text-xs font-bold text-white h-8 bg-green-600 px-5 rounded-xl shrink-0">
             Completed (
             {
@@ -703,7 +716,7 @@ export default function Orders() {
           </button>
           {/* SEARCH */}
 
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search
               size={15}
               className="
@@ -720,7 +733,8 @@ export default function Orders() {
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search by order ID"
               className="
-                w-64
+                w-full
+                sm:w-64
                 pl-9
                 pr-3
                 placeholder:text-gray-500
@@ -741,16 +755,18 @@ export default function Orders() {
       </div>
 
       {/* LIST */}
-      {/* RESPONSIVE: the row grid uses fixed-ish column widths, so on
-          sm/md screens it scrolls horizontally instead of squashing
-          columns. On lg+ it behaves exactly as before. */}
+      {/* RESPONSIVE: below lg every order is shown as a card (no sideways
+          scrolling). From lg the table layout is used; it scrolls
+          horizontally inside this box instead of squashing the columns
+          until there is enough room (about 1400px wide). */}
       <div className="w-full bg-white rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <div className="min-w-[900px] lg:min-w-0">
+          <div className="lg:min-w-[1100px] min-[1400px]:min-w-0">
             {/* LIST HEADER */}
             <div
               className={`
-      grid
+      hidden
+      lg:grid
       ${GRID_COLUMNS}
       gap-4
       items-center
@@ -802,6 +818,7 @@ export default function Orders() {
                     className={`
             grid
             ${GRID_COLUMNS}
+            ${MOBILE_ROW_GRID}
             gap-4
             items-center
             px-4
@@ -816,6 +833,8 @@ export default function Orders() {
 
                     <div
                       className="
+                      max-lg:col-start-2
+                      max-lg:row-start-1
                       text-sm
                       font-bold
                       text-[#12213f]
@@ -828,6 +847,8 @@ export default function Orders() {
 
                     <div
                       className="
+                      max-lg:col-start-3
+                      max-lg:row-start-1
                       text-xs
                       font-semibold
                       text-[#596681]
@@ -838,7 +859,7 @@ export default function Orders() {
 
                     {/* IMAGE */}
 
-                    <div className="shrink-0">
+                    <div className="shrink-0 max-lg:col-start-1 max-lg:row-start-1 max-lg:row-span-2 max-lg:self-start">
                       {firstItem && getItemImage(firstItem) ? (
                         <img
                           src={getItemImage(firstItem)}
@@ -870,7 +891,7 @@ export default function Orders() {
 
                     {/* TIME */}
 
-                    <div className="whitespace-nowrap">
+                    <div className="whitespace-nowrap max-lg:col-start-2 max-lg:col-span-2 max-lg:row-start-2">
                       <div
                         className="
                         text-xs
@@ -924,6 +945,9 @@ export default function Orders() {
 
                     <div
                       className="
+                      max-lg:col-start-1
+                      max-lg:col-span-4
+                      max-lg:row-start-3
                       flex
                       items-center
                       gap-1
@@ -1005,6 +1029,9 @@ export default function Orders() {
 
                     <div
                       className={`
+                      max-lg:col-start-4
+                      max-lg:row-start-1
+                      max-lg:text-right
                       text-sm
                       font-bold
                       whitespace-nowrap
@@ -1018,6 +1045,9 @@ export default function Orders() {
 
                     <div
                       className="
+                      max-lg:col-start-4
+                      max-lg:row-start-2
+                      max-lg:text-right
                       text-sm
                       font-semibold
                       text-rose-500
@@ -1029,7 +1059,7 @@ export default function Orders() {
 
                     {/* STATUS */}
 
-                    <div>
+                    <div className="max-lg:col-start-1 max-lg:col-span-4 max-lg:row-start-4">
                       <select
                         value={orderType}
                         onChange={(event) =>
@@ -1063,6 +1093,11 @@ export default function Orders() {
 
                     <div
                       className="
+                      max-lg:col-start-1
+                      max-lg:col-span-4
+                      max-lg:row-start-5
+                      max-lg:justify-start
+                      max-lg:flex-wrap
                       flex
                       items-center
                       justify-end
@@ -1251,6 +1286,8 @@ export default function Orders() {
             className="
               w-full
               max-w-lg
+              max-h-full
+              overflow-y-auto
               bg-white
               rounded-2xl
               shadow-xl

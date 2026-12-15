@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Search,
@@ -12,6 +12,7 @@ import {
   ShoppingCart,
   Banknote,
   WalletCards,
+  ChevronDown,
 } from "lucide-react";
 import Sound from "../assets/casino.wav";
 import { useAppData } from "../context/AppDataContext";
@@ -149,6 +150,50 @@ export default function PointOfSale() {
 
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [modalQuantity, setModalQuantity] = useState(1);
+
+  // ============================================================
+  // JUMP TO PAYMENT (mobile / tablet)
+  // ============================================================
+
+  /*
+   * On phones and tablets the Payment Summary sits far below the
+   * menu. The floating "Go to payment" button scrolls straight to it,
+   * and hides itself once the Payment Summary is on screen.
+   */
+  const paymentRef = useRef(null);
+  const [isPaymentVisible, setIsPaymentVisible] = useState(false);
+
+  useEffect(() => {
+    const target = paymentRef.current;
+
+    if (!target || typeof IntersectionObserver === "undefined") return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsPaymentVisible(entry.isIntersecting);
+      },
+      { threshold: 0.25 },
+    );
+
+    observer.observe(target);
+
+    return () => observer.disconnect();
+  }, []);
+
+  const handleJumpToPayment = () => {
+    const target = paymentRef.current;
+
+    if (!target) return;
+
+    const prefersReducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    target.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "end",
+    });
+  };
 
   // ============================================================
   // PRODUCT MODAL
@@ -364,6 +409,11 @@ export default function PointOfSale() {
   const tax = taxableSubtotal * 0.1;
 
   const total = taxableSubtotal + tax;
+
+  // Total number of pieces in the cart (shown on the "Go to payment" button)
+  const cartQuantity = cart.reduce((sum, item) => {
+    return sum + item.quantity;
+  }, 0);
 
   // ============================================================
   // SAVE EDITED ORDER (no re-confirmation of order type/payment)
@@ -639,19 +689,19 @@ export default function PointOfSale() {
     <div className="relative w-full h-full overflow-hidden">
       {/* RESPONSIVE: menu + cart stack vertically on sm/md, sit
           side-by-side from lg upward. */}
-      <main className="w-full h-screen flex flex-col lg:flex-row overflow-hidden overflow-y-auto lg:overflow-y-hidden">
+      <main className="w-full h-full flex flex-col lg:flex-row overflow-x-hidden overflow-y-auto lg:overflow-y-hidden">
         {/* =====================================================
             LEFT SIDE - MENU
         ====================================================== */}
 
-        <section className="flex-1 min-w-0 h-auto lg:h-screen bg-yellow-200 p-5 flex flex-col">
+        <section className="flex-1 min-w-0 h-auto lg:h-full bg-yellow-200 p-4 sm:p-5 flex flex-col">
           {/* HEADER */}
 
-          <div className="flex justify-between items-center shrink-0">
+          <div className="flex justify-between items-center gap-3 shrink-0">
             <div className="text-2xl font-semibold">Menu</div>
 
-            <div className="flex gap-2 w-60 p-2 bg-white rounded-xl text-sm">
-              <Search className="text-black w-5 h-5" />
+            <div className="flex gap-2 w-60 min-w-0 p-2 bg-white rounded-xl text-sm">
+              <Search className="text-black w-5 h-5 shrink-0" />
 
               <input
                 type="text"
@@ -703,9 +753,11 @@ export default function PointOfSale() {
                       {category.label}
                     </div>
 
-                    {/* RESPONSIVE: 2 columns on small screens, 3 on
-                        medium, 4 from large upward. */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 pt-1">
+                    {/* RESPONSIVE: as many columns as fit (each card
+                        needs about 200px for its +/- and Add to cart
+                        controls): 1 on small phones, 2 on large phones,
+                        3 on tablets. 4 from large upward. */}
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] lg:grid-cols-4 gap-4 pt-1">
                       {items.map((item) => {
                         const itemQty = quantities[item.id] || 0;
 
@@ -867,7 +919,7 @@ export default function PointOfSale() {
 
         {/* RESPONSIVE: full width under the menu on sm/md, fixed
             side column from lg upward. */}
-        <section className="w-full lg:w-95 lg:min-w-95 h-auto lg:h-screen p-5 flex flex-col bg-blue-300 justify-between shrink-0">
+        <section className="w-full lg:w-95 lg:min-w-95 h-auto lg:h-full p-4 sm:p-5 flex flex-col bg-blue-300 justify-between shrink-0">
           <div className="pb-4 flex justify-between items-center shrink-0">
             <div className="text-xl font-medium text-white">Order Items</div>
 
@@ -951,17 +1003,21 @@ export default function PointOfSale() {
 
           {/* PAYMENT */}
 
-          <div className="p-4 bg-gray-50 rounded-xl flex flex-col gap-3 mt-3 shrink-0">
+          <div
+            id="payment-summary"
+            ref={paymentRef}
+            className="p-4 bg-gray-50 rounded-xl flex flex-col gap-3 mt-3 shrink-0 scroll-mb-5"
+          >
             <div className="font-semibold text-base text-gray-800 border-b pb-2">
               Payment Summary
             </div>
 
             {/* DISCOUNT */}
 
-            <aside className="flex justify-between text-gray-600">
+            <aside className="flex flex-wrap justify-between gap-x-3 gap-y-2 text-gray-600">
               <div className="text-sm">Discount Rate</div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
                 {[0, 5, 10, 15, 20].map((rate) => {
                   const isSelected = selectedDiscount === rate;
 
@@ -1040,12 +1096,49 @@ export default function PointOfSale() {
       </main>
 
       {/* ==========================================================
+          MOBILE / TABLET: GO TO PAYMENT
+          Floating shortcut that scrolls straight to the Payment
+          Summary. Hidden on lg+ (cart sits beside the menu there)
+          and while the Payment Summary is already visible.
+      =========================================================== */}
+
+      <button
+        type="button"
+        onClick={handleJumpToPayment}
+        aria-label={`Go to payment. ${cartQuantity} ${cartQuantity === 1 ? "item" : "items"}, total $${total.toFixed(2)}`}
+        inert={isPaymentVisible}
+        className={`lg:hidden fixed left-4 right-4 bottom-4 z-40 flex items-center gap-3 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-lg shadow-black/25 border-none cursor-pointer transition-all duration-200 ${
+          isPaymentVisible
+            ? "translate-y-24 opacity-0 pointer-events-none"
+            : "translate-y-0 opacity-100"
+        }`}
+      >
+        <span className="relative shrink-0">
+          <ShoppingCart size={22} />
+
+          {cartQuantity > 0 && (
+            <span className="absolute -top-2 -right-2.5 min-w-5 h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-emerald-600">
+              {cartQuantity}
+            </span>
+          )}
+        </span>
+
+        <span className="flex-1 text-left font-bold text-sm">
+          Go to payment
+        </span>
+
+        <span className="font-bold text-sm">${total.toFixed(2)}</span>
+
+        <ChevronDown size={18} className="shrink-0" />
+      </button>
+
+      {/* ==========================================================
           PRODUCT DETAIL MODAL
       =========================================================== */}
 
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-2xl w-md overflow-hidden shadow-2xl border border-gray-100 flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white rounded-2xl w-full max-w-md max-h-full overflow-y-auto shadow-2xl border border-gray-100 flex flex-col">
             {/* IMAGE */}
 
             <div className="relative h-56 w-full bg-gray-100">
@@ -1143,7 +1236,7 @@ export default function PointOfSale() {
 
       {showOrderTypeModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="w-[420px] max-w-[92vw] bg-white rounded-2xl shadow-2xl overflow-hidden">
+          <div className="w-[420px] max-w-[92vw] max-h-[92dvh] overflow-y-auto bg-white rounded-2xl shadow-2xl">
             {/* HEADER */}
 
             <div className="px-6 py-5 border-b flex items-center justify-between">

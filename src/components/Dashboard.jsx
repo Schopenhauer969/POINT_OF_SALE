@@ -210,7 +210,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="w-full h-screen bg-[#fff38a] p-6 overflow-y-auto box-border">
+    <div className="w-full h-full bg-[#fff38a] p-4 sm:p-6 overflow-y-auto overflow-x-hidden box-border">
       {/* HEADER */}
       <div className="pb-3">
         <h1 className="text-2xl font-semibold text-[#12213f]">Dashboard</h1>
@@ -220,7 +220,7 @@ export default function Dashboard() {
       </div>
 
       {/* TOP STAT CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pb-2">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 pb-2">
         {/* TOTAL REVENUE */}
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-yellow-100">
           <div className="flex items-center justify-between">
@@ -309,7 +309,7 @@ export default function Dashboard() {
 
       {/* SALES VS TARGET CARD WITH ANIMATED RELOAD */}
       <div
-        className="bg-white rounded-2xl p-6 shadow-sm border border-yellow-100 relative overflow-hidden transition-all duration-1000 ease-out"
+        className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-yellow-100 relative overflow-hidden transition-all duration-1000 ease-out"
         style={{
           borderColor:
             animatedPercent >= 100 ? "rgba(252, 211, 77, 1)" : "#fef9c3",
@@ -320,7 +320,7 @@ export default function Dashboard() {
         }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-gray-100 b-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-4 border-b border-gray-100 b-6">
           <div>
             <h2 className="text-lg font-bold text-[#12213f] flex items-center gap-2">
               Sales vs Target
@@ -335,7 +335,7 @@ export default function Dashboard() {
 
           {/* Dynamic Badge */}
           <span
-            className={`text-xs font-extrabold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all duration-700 ease-in-out ${
+            className={`text-xs font-extrabold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-all duration-700 ease-in-out ${
               animatedPercent >= 100
                 ? "bg-amber-400 text-white shadow-md shadow-amber-200 uppercase tracking-wider"
                 : "bg-blue-100 text-blue-700"
@@ -370,7 +370,7 @@ export default function Dashboard() {
           {/* Progress Bar & Details */}
           <div className="w-full flex-1 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between text-xs font-semibold text-[#596681] mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-semibold text-[#596681] mb-2">
                 <span className="flex items-center gap-1">
                   Progress
                   <span
@@ -450,7 +450,7 @@ export default function Dashboard() {
       {/* DONE DATA / ORDER RECORD TABLE */}
       <div className="py-3">
         <div className="bg-white rounded-2xl shadow-sm border border-yellow-100 py-6">
-          <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-4 border-b border-gray-100">
             <div>
               <h2 className="text-lg font-bold text-[#12213f]">Done Data</h2>
               <p className="text-xs text-[#596681] mt-1">
@@ -458,7 +458,7 @@ export default function Dashboard() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
                 {totalRecord} Done
               </span>

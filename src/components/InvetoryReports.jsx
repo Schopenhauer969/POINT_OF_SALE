@@ -93,7 +93,7 @@ export default function Menu() {
   // RENDER
   // =========================================================================
   return (
-    <div className="w-7xl h-screen bg-yellow-200 p-6 overflow-y-auto scrollbar-none">
+    <div className="w-full h-full bg-yellow-200 p-4 sm:p-6 overflow-y-auto overflow-x-hidden scrollbar-none">
       {/* Page Title & Description */}
       <h1 className="text-2xl font-semibold text-gray-800 mb-1">Menu Items</h1>
 
@@ -101,80 +101,135 @@ export default function Menu() {
         menu items, pricing, and availability.
       </p>
 
-      {/* Items Grid Container */}
-      <div className="flex flex-col gap-1 min-w-175 pt-3">
-        {/* Heading + Add Item Button */}
+      {/* Items */}
+      <div className="pt-3">
+        {/* Heading */}
         <div className="flex justify-between items-center pb-3">
           <h2 className="font-semibold text-gray-800 text-lg">
             Items ({sortedMenuItems.length})
           </h2>
         </div>
 
-        {/* Grid Header */}
-        <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100">
-          <div className="grid grid-cols-[64px_1fr_1fr_100px_120px] gap-4 text-sm font-semibold text-black">
-            <div>Image</div>
-            <div>Name</div>
-            <div>Category</div>
-            <div>Price</div>
-            <div>Available</div>
-          </div>
-        </div>
-
-        {/* Individual Item Cards */}
         {sortedMenuItems.length === 0 ? (
           <div className="bg-white rounded-xl p-8 text-center text-gray-500 shadow-sm">
             No menu items yet. Click "Add Item" to create one.
           </div>
         ) : (
-          sortedMenuItems.map((item) => (
-            <div
-              key={item.id}
-              className="grid grid-cols-[64px_1fr_1fr_100px_120px] gap-4 items-center bg-white p-3 pt-1 pb-1 rounded-xl shadow-sm text-sm"
-            >
-              <div>
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="w-12 h-12 rounded-lg object-cover bg-gray-100"
-                />
-              </div>
-
-              <div className="font-medium text-gray-800">{item.name}</div>
-
-              <div className="text-gray-600">
-                {categoryLabel(item.category)}
-              </div>
-
-              <div className="font-medium text-gray-800">
-                ${parsePrice(item.price).toFixed(2)}
-              </div>
-
-              <div>
-                <button
-                  onClick={() => toggleAvailability(item.id)}
-                  className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border-none cursor-pointer ${
-                    item.available
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-gray-200 text-gray-600"
-                  }`}
+          <>
+            {/* MOBILE: one card per item (below md) */}
+            <div className="md:hidden flex flex-col gap-2">
+              {sortedMenuItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex gap-3 bg-white p-3 rounded-xl shadow-sm"
                 >
-                  {item.available ? <Check size={12} /> : <X size={12} />}
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-16 h-16 rounded-lg object-cover bg-gray-100 shrink-0"
+                  />
 
-                  {item.available ? "Available" : "Unavailable"}
-                </button>
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm text-gray-800 break-words">
+                          {item.name}
+                        </p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {categoryLabel(item.category)}
+                        </p>
+                      </div>
+
+                      <span className="font-semibold text-sm text-gray-800 shrink-0">
+                        ${parsePrice(item.price).toFixed(2)}
+                      </span>
+                    </div>
+
+                    <div>
+                      <button
+                        onClick={() => toggleAvailability(item.id)}
+                        className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-full border-none cursor-pointer ${
+                          item.available
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-gray-200 text-gray-600"
+                        }`}
+                      >
+                        {item.available ? <Check size={12} /> : <X size={12} />}
+
+                        {item.available ? "Available" : "Unavailable"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* DESKTOP / TABLET: table layout (md and up) */}
+            <div className="hidden md:block overflow-x-auto">
+              <div className="flex flex-col gap-1 min-w-175">
+                {/* Grid Header */}
+                <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100">
+                  <div className="grid grid-cols-[64px_1fr_1fr_100px_120px] gap-4 text-sm font-semibold text-black">
+                    <div>Image</div>
+                    <div>Name</div>
+                    <div>Category</div>
+                    <div>Price</div>
+                    <div>Available</div>
+                  </div>
+                </div>
+
+                {/* Individual Item Cards */}
+                {sortedMenuItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="grid grid-cols-[64px_1fr_1fr_100px_120px] gap-4 items-center bg-white p-3 pt-1 pb-1 rounded-xl shadow-sm text-sm"
+                  >
+                    <div>
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-12 h-12 rounded-lg object-cover bg-gray-100"
+                      />
+                    </div>
+
+                    <div className="font-medium text-gray-800">{item.name}</div>
+
+                    <div className="text-gray-600">
+                      {categoryLabel(item.category)}
+                    </div>
+
+                    <div className="font-medium text-gray-800">
+                      ${parsePrice(item.price).toFixed(2)}
+                    </div>
+
+                    <div>
+                      <button
+                        onClick={() => toggleAvailability(item.id)}
+                        className={`flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border-none cursor-pointer ${
+                          item.available
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-gray-200 text-gray-600"
+                        }`}
+                      >
+                        {item.available ? <Check size={12} /> : <X size={12} />}
+
+                        {item.available ? "Available" : "Unavailable"}
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-          ))
+          </>
         )}
       </div>
 
       {/* Add/Edit Item Modal */}
       {showItemForm && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
           <form
             onSubmit={handleItemFormSubmit}
-            className="bg-white rounded-xl p-6 w-full max-w-md flex flex-col gap-3 shadow-lg"
+            className="bg-white rounded-xl p-6 w-full max-w-md max-h-full overflow-y-auto flex flex-col gap-3 shadow-lg"
           >
             <div className="flex justify-between items-center mb-1">
               <h3 className="font-semibold text-lg text-gray-800">
